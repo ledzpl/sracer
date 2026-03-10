@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>3D Racing Game</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Loading Screen -->
+    <div id="screen-loading" class="screen">
+      <div class="screen-content">
+        <h2 id="loading-track-name"></h2>
+        <div class="loading-bar-bg"><div class="loading-bar-fill" id="loading-bar"></div></div>
+        <p class="loading-tip" id="loading-tip"></p>
+      </div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="screen-start" class="screen active">
+      <div class="screen-content">
+        <h1 class="game-title">VELOCITY</h1>
+        <p class="game-subtitle">3D RACING</p>
+        <button class="btn btn-primary" id="btn-start">START</button>
+        <button class="btn btn-secondary" id="btn-settings">SETTINGS</button>
+      </div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="screen-settings" class="screen">
+      <div class="screen-content">
+        <h2>SETTINGS</h2>
+        <div class="settings-group">
+          <label>Graphics Quality</label>
+          <div class="settings-options">
+            <button class="btn btn-secondary setting-opt" data-setting="quality" data-val="low">LOW</button>
+            <button class="btn btn-primary setting-opt selected" data-setting="quality" data-val="mid">MID</button>
+            <button class="btn btn-secondary setting-opt" data-setting="quality" data-val="high">HIGH</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <label>AI Difficulty</label>
+          <div class="settings-options">
+            <button class="btn btn-secondary setting-opt" data-setting="difficulty" data-val="easy">EASY</button>
+            <button class="btn btn-primary setting-opt selected" data-setting="difficulty" data-val="normal">NORMAL</button>
+            <button class="btn btn-secondary setting-opt" data-setting="difficulty" data-val="hard">HARD</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <label>Rain (City Track)</label>
+          <div class="settings-options">
+            <button class="btn btn-primary setting-opt selected" data-setting="rain" data-val="on">ON</button>
+            <button class="btn btn-secondary setting-opt" data-setting="rain" data-val="off">OFF</button>
+          </div>
+        </div>
+        <button class="btn btn-back" id="btn-settings-back">BACK</button>
+      </div>
+    </div>
+
+    <!-- Car Select Screen -->
+    <div id="screen-car-select" class="screen">
+      <div class="screen-content">
+        <h2>CAR SELECT</h2>
+        <canvas id="car-preview-canvas" width="300" height="200"></canvas>
+        <div class="select-grid" id="car-grid"></div>
+        <div class="stat-bars" id="car-stats"></div>
+        <button class="btn btn-primary" id="btn-car-next">NEXT</button>
+        <button class="btn btn-back" id="btn-car-back">BACK</button>
+      </div>
+    </div>
+
+    <!-- Track Select Screen -->
+    <div id="screen-track-select" class="screen">
+      <div class="screen-content">
+        <h2>TRACK SELECT</h2>
+        <div class="select-grid" id="track-grid"></div>
+        <div class="track-info" id="track-info"></div>
+        <button class="btn btn-primary" id="btn-track-next">RACE!</button>
+        <button class="btn btn-back" id="btn-track-back">BACK</button>
+      </div>
+    </div>
+
+    <!-- F1 Countdown Overlay -->
+    <div id="overlay-countdown" class="overlay">
+      <div class="f1-lights" id="f1-lights">
+        <div class="f1-light"></div>
+        <div class="f1-light"></div>
+        <div class="f1-light"></div>
+        <div class="f1-light"></div>
+        <div class="f1-light"></div>
+      </div>
+      <div class="countdown-go hidden" id="countdown-go">GO!</div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top">
+        <div class="hud-position" id="hud-position-wrap"><span id="hud-position">1</span><span class="hud-label">st</span></div>
+        <div class="hud-lap">LAP <span id="hud-lap">1</span>/<span id="hud-total-laps">3</span></div>
+        <div class="hud-weather" id="hud-weather"></div>
+      </div>
+      <div class="hud-bottom">
+        <div class="hud-speed-wrap">
+          <canvas id="speedometer" width="160" height="100"></canvas>
+          <div class="hud-speed"><span id="hud-speed">0</span><span class="hud-unit">km/h</span></div>
+        </div>
+        <div class="hud-gear-rpm">
+          <canvas id="rpm-gauge" width="120" height="24"></canvas>
+          <div class="hud-gear" id="hud-gear">1</div>
+        </div>
+        <div class="hud-time">
+          <div>TIME <span id="hud-time">0:00.00</span></div>
+          <div>BEST <span id="hud-best">--:--</span></div>
+        </div>
+      </div>
+      <!-- Drift boost & Damage bar -->
+      <div class="hud-drift-damage">
+        <div class="hud-bar-row">
+          <span class="hud-bar-label" id="drift-label">DRIFT</span>
+          <div class="hud-bar-bg"><div class="hud-bar-fill drift-fill" id="drift-bar"></div></div>
+        </div>
+        <div class="hud-bar-row">
+          <span class="hud-bar-label">DMG</span>
+          <div class="hud-bar-bg"><div class="hud-bar-fill damage-fill" id="damage-bar"></div></div>
+        </div>
+        <div class="hud-bar-row">
+          <span class="hud-bar-label">NOS</span>
+          <span class="hud-nitro-charges" id="hud-nitro">●●●</span>
+        </div>
+      </div>
+      <!-- Rear mirror -->
+      <canvas id="rear-mirror" width="240" height="80"></canvas>
+      <!-- Lap notification -->
+      <div id="lap-notify" class="lap-notify hidden"></div>
+      <!-- Lap split time -->
+      <div id="lap-split" class="lap-split hidden"></div>
+      <!-- Wrong way warning -->
+      <div id="wrong-way" class="wrong-way hidden">WRONG WAY</div>
+      <!-- Collision flash -->
+      <div id="hit-flash" class="hit-flash hidden"></div>
+      <!-- Dynamic vignette -->
+      <div id="hit-vignette" class="hit-vignette"></div>
+      <!-- Control hints -->
+      <div id="control-hints" class="control-hints hidden">
+        <div>WASD / Arrows &mdash; Steer &amp; Accel</div>
+        <div>Brake + Steer &mdash; Drift (boost on release!)</div>
+        <div>SHIFT &mdash; Nitro &bull; ESC &mdash; Pause</div>
+      </div>
+      <!-- Minimap -->
+      <canvas id="minimap" width="150" height="150"></canvas>
+      <!-- Mobile touch controls -->
+      <div id="touch-controls" class="touch-controls">
+        <div class="touch-left">
+          <button class="touch-btn" id="touch-left-btn">&larr;</button>
+          <button class="touch-btn" id="touch-right-btn">&rarr;</button>
+        </div>
+        <div class="touch-right">
+          <button class="touch-btn touch-nitro" id="touch-nitro-btn">NOS</button>
+          <button class="touch-btn touch-accel" id="touch-accel-btn">GAS</button>
+          <button class="touch-btn touch-brake" id="touch-brake-btn">BRK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas" class="hidden"></canvas>
+
+    <!-- Pause Overlay -->
+    <div id="overlay-pause" class="overlay hidden">
+      <div class="pause-content">
+        <h2>PAUSED</h2>
+        <button class="btn btn-primary" id="btn-resume">RESUME</button>
+        <button class="btn btn-secondary" id="btn-quit">QUIT</button>
+      </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="screen-result" class="screen">
+      <div class="screen-content">
+        <h2 id="result-title">RACE COMPLETE</h2>
+        <div class="result-details">
+          <div class="result-position" id="result-position">1st</div>
+          <div class="result-time" id="result-time">0:00.00</div>
+          <div class="result-best" id="result-best"></div>
+          <div class="result-standings" id="result-standings"></div>
+        </div>
+        <button class="btn btn-primary" id="btn-restart">RESTART</button>
+        <button class="btn btn-secondary" id="btn-result-menu">MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
